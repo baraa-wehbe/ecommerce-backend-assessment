@@ -1,0 +1,43 @@
+{
+  "name": "e-commerce-backend-assessment",
+  "version": "1.0.0",
+  "description": "Submission-quality backend assessment built with Node.js, Express, MariaDB, Sequelize raw SQL only, JWT auth, Swagger documentation, and centralized folders for controllers/services/routes.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run --config src/vitest.config.js",
+    "test:watch": "vitest --config src/vitest.config.js",
+    "check:syntax": "node src/scripts/check-syntax.mjs",
+    "verify": "npm run check:syntax && npm run test"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mariadb",
+    "sequelize",
+    "raw-sql",
+    "swagger",
+    "jwt"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "joi": "^17.13.3",
+    "js-yaml": "^4.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mariadb": "^3.4.2",
+    "sequelize": "^6.37.4",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7",
+    "supertest": "^7.1.0",
+    "vitest": "^2.1.8"
+  }
+}

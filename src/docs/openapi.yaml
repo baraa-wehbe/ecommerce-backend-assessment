@@ -1,0 +1,655 @@
+openapi: 3.0.3
+info:
+  title: E-Commerce Backend Assessment API
+  version: 1.0.0
+  description: |
+    Submission-quality backend API built with Node.js, Express, MariaDB, JWT authentication,
+    Sequelize raw SQL only, centralized folders for controllers/services/routes, and YAML-based Swagger docs.
+    It follows the assessment requirements and also includes extra quality-of-life features such as tests and Swagger UI.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Authentication
+    description: Signup and login endpoints.
+  - name: Products
+    description: Product CRUD and listing endpoints.
+  - name: Inventory
+    description: Inventory adjustment and history endpoints.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation completed successfully.
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Validation failed
+        details:
+          nullable: true
+          oneOf:
+            - type: array
+              items:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  path:
+                    type: string
+            - type: string
+            - type: 'null'
+    SignupRequest:
+      type: object
+      required: [firstname, lastname, username, password]
+      properties:
+        firstname:
+          type: string
+          example: Baraa
+        lastname:
+          type: string
+          example: Wehbe
+        username:
+          type: string
+          example: baraa_wehbe
+        password:
+          type: string
+          example: StrongPass123
+    SignupResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                token:
+                  type: string
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+                user:
+                  type: object
+                  properties:
+                    user_id:
+                      type: integer
+                      example: 7
+                    firstname:
+                      type: string
+                      example: Baraa
+                    lastname:
+                      type: string
+                      example: Wehbe
+                    username:
+                      type: string
+                      example: baraa_wehbe
+                    date_added:
+                      type: string
+                      format: date-time
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: baraa_wehbe
+        password:
+          type: string
+          example: StrongPass123
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                token:
+                  type: string
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+                user:
+                  type: object
+                  properties:
+                    user_id:
+                      type: integer
+                      example: 7
+                    firstname:
+                      type: string
+                      example: Baraa
+                    lastname:
+                      type: string
+                      example: Wehbe
+                    username:
+                      type: string
+                      example: baraa_wehbe
+                    date_added:
+                      type: string
+                      format: date-time
+    Product:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Mechanical Keyboard
+        description:
+          type: string
+          example: Hot-swappable keyboard with RGB lighting.
+        sku:
+          type: string
+          example: KB-001
+        cost:
+          type: number
+          format: float
+          example: 40
+        price:
+          type: number
+          format: float
+          example: 75
+        quantity:
+          type: integer
+          example: 50
+        date_added:
+          type: string
+          format: date-time
+        date_modified:
+          type: string
+          format: date-time
+        profit_percentage:
+          type: number
+          format: float
+          example: 87.5
+    ProductCreateRequest:
+      type: object
+      required: [name, sku, cost, price, quantity]
+      properties:
+        name:
+          type: string
+          example: Mechanical Keyboard
+        description:
+          type: string
+          example: Hot-swappable keyboard with RGB lighting.
+        sku:
+          type: string
+          example: KB-001
+        cost:
+          type: number
+          format: float
+          example: 40
+        price:
+          type: number
+          format: float
+          example: 75
+        quantity:
+          type: integer
+          example: 50
+    ProductUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Updated Keyboard
+        description:
+          type: string
+          example: Updated description
+        sku:
+          type: string
+          example: KB-001-NEW
+        cost:
+          type: number
+          format: float
+          example: 42
+        price:
+          type: number
+          format: float
+          example: 80
+        quantity:
+          type: integer
+          example: 60
+    ProductListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Product'
+            meta:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  example: 1
+                limit:
+                  type: integer
+                  example: 20
+                total_items:
+                  type: integer
+                  example: 3
+                total_pages:
+                  type: integer
+                  example: 1
+                sort_by:
+                  type: string
+                  example: profit_percentage
+                sort_order:
+                  type: string
+                  example: desc
+    ProductSingleResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Product'
+    InventoryAdjustmentRequest:
+      type: object
+      required: [quantity_change, source]
+      properties:
+        quantity_change:
+          type: integer
+          example: -2
+        source:
+          type: string
+          enum: [order, refund, manual_update, correction]
+          example: order
+    InventoryAdjustmentResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                adjustment_id:
+                  type: integer
+                  example: 3
+                product:
+                  $ref: '#/components/schemas/Product'
+                adjustment:
+                  type: object
+                  properties:
+                    product_id:
+                      type: integer
+                      example: 1
+                    quantity_change:
+                      type: integer
+                      example: -2
+                    source:
+                      type: string
+                      example: order
+                    old_quantity:
+                      type: integer
+                      example: 50
+                    new_quantity:
+                      type: integer
+                      example: 48
+    InventoryHistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 3
+        product_id:
+          type: integer
+          example: 1
+        quantity_change:
+          type: integer
+          example: -2
+        source:
+          type: string
+          example: order
+        old_quantity:
+          type: integer
+          example: 50
+        new_quantity:
+          type: integer
+          example: 48
+        timestamp:
+          type: string
+          format: date-time
+    InventoryHistoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/InventoryHistoryEntry'
+  responses:
+    ValidationError:
+      description: Request validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnauthorizedError:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFoundError:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy.
+  /signup:
+    post:
+      tags: [Authentication]
+      summary: Create a user account
+      description: Creates a user successfully and returns a JWT token plus the created user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: User created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          description: Username already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /login:
+    post:
+      tags: [Authentication]
+      summary: Login and obtain JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Invalid username or password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /products:
+    get:
+      tags: [Products]
+      summary: List products with filtering, sorting, and pagination
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [name, sku, price, cost, quantity, date_added, date_modified, profit_percentage]
+            default: date_added
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: name
+          in: query
+          schema:
+            type: string
+          description: Partial match on product name.
+        - name: sku
+          in: query
+          schema:
+            type: string
+          description: Partial match on SKU.
+        - name: cost
+          in: query
+          schema:
+            type: string
+            example: ">=40"
+        - name: price
+          in: query
+          schema:
+            type: string
+            example: ">100"
+        - name: quantity
+          in: query
+          schema:
+            type: string
+            example: "<=20"
+        - name: profit_percentage
+          in: query
+          schema:
+            type: string
+            example: ">=25"
+          description: Computed in backend logic, not stored in the database.
+      responses:
+        '200':
+          description: Products retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+    post:
+      tags: [Products]
+      summary: Create a product
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          description: Product created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSingleResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '409':
+          description: SKU already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Get a single product by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Product retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSingleResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [Products]
+      summary: Update a product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateRequest'
+      responses:
+        '200':
+          description: Product updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSingleResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          description: SKU already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags: [Products]
+      summary: Delete a product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Product deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSingleResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+  /products/{id}/inventory-adjustments:
+    patch:
+      tags: [Inventory]
+      summary: Adjust product inventory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryAdjustmentRequest'
+      responses:
+        '200':
+          description: Inventory adjusted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAdjustmentResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    get:
+      tags: [Inventory]
+      summary: Get inventory history for a product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Inventory history retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryHistoryResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
